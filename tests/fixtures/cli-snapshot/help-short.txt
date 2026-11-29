@@ -1,0 +1,86 @@
+exit: 0
+--- stdout
+[1mlitecode[0m [2mv<version>
+
+[2mFirst install: bunx litecodeagent setup. Afterwards the command is `litecode`.[0m
+
+[1mInstall[0m
+  [1mbunx litecodeagent setup[0m [--apply] [--yes]
+                                     initialize the project if needed, then render its packs
+                                     [2m--targets claude-code,codex,pi,opencode,kilo-code (defaults to the tools found)[0m
+                                     [2m(dry-run by default; --apply writes)[0m
+                                     [2m--check exits 1 if installed files differ from packs/ (nothing written), for CI[0m
+  [1mlitecode init[0m [--yes] [--targets …]  detects your repo and tools, asks one question (routing rules), writes a minimal config
+                                     [2m--yes skips the question and writes the rules deduced from your stack[0m
+  [1mlitecode targets[0m                    list the coding tools you can install into
+  [1mlitecode packs[0m [--sizes [--update] [--snapshot <path>]]  list available packs
+                                     [2m--sizes: maintainer drift report (rendered words per agent, skill and reference vs the snapshot), never fails[0m
+                                     [2m--update records the current sizes as the snapshot, at release time[0m
+                                     [2m--snapshot <path> compares with, and records to, another file (default docs/token-sizes.json)[0m
+  [1mlitecode config[0m [show|edit|get|set|targets|packs]
+                                     view or change litecode.config.json from the CLI
+                                     [2mtargets/packs: run with no argument to pick from a list[0m
+                                     [2mor set|add|remove <list>  ·  --apply renders the packs[0m
+  [1mlitecode upgrade[0m [--yes]            bring this project up to date with the running release, in one go:
+                                     re-render agents, remove files older versions generated (unedited ones only),
+                                     migrate tickets, drop obsolete config keys and data files
+                                     [2mshows the plan, then asks before applying; --yes applies without asking[0m
+                                     [2ma legacy git-clone install (install.sh) updates itself first; --no-self-update skips that[0m
+                                     [2mexits 0 only when the project is fully up to date, 1 when anything is left pending[0m
+
+[1mPlan[0m
+  [1mlitecode ticket new[0m --title <t> --label <bug|feature|doc|chore> [--body <text>] [--priority ..] [--size ..] [--epic <name>] [--force]
+                                     draft a ticket file; blocks if its title reads like an existing
+                                     ticket's — pass --force to create anyway
+  [1mlitecode ticket list[0m                list ticket files with their status, priority and size
+  [1mlitecode ticket migrate[0m [--apply] [--force] rewrite schema-v1 (GitHub-synced) tickets as local-only v2
+                                     [2mrefuses to drop unknown frontmatter keys unless --force[0m
+                                     [2m(dry-run by default; --apply writes)[0m
+  [1mlitecode ticket import-board[0m [--apply] [--board <owner>/<number>]  one-time import of the old GitHub Project board's items as local tickets
+                                     [2mread-only on GitHub; requires project.board.number, or --board if config was already cleaned; see ADR 0019[0m
+                                     [2m(dry-run by default; --apply writes)[0m
+  [1mlitecode dashboard[0m --build [--out <path>]
+                                     regenerate the committed standalone HTML dashboard snapshot from the local
+                                     ticket buffer and docs/decisions/ — goes stale as soon as either changes
+                                     [2m--out defaults to docs/dashboard.html[0m
+  [1mlitecode dashboard[0m --serve [--port <n>] [--host <h>] [--allow-host <name[:port]>]...
+                                     start a local, read-only server that re-reads the ticket buffer and
+                                     docs/decisions/ on every request — always live, never writes to the repo
+                                     [2m--port defaults to 4173, --host defaults to 127.0.0.1[0m
+                                     [2m--allow-host repeatable, allows extra Host header values (no wildcard); required to[0m
+                                     [2m  reach the server from another machine when --host 0.0.0.0 or :: is used[0m
+                                     [2m--build and --serve are mutually exclusive; one of the two is required[0m
+
+[1mImplement[0m
+  [1mlitecode run[0m <agent> --prompt <text>
+                                     run a pack agent through the configured API provider
+                                     [2m--prompt-file <path>; --trace; --usage; --json; --record <path>; --ticket <id> (journal tokens)[0m
+  [1mlitecode ticket move[0m <id> <status>  validate and write a ticket's status transition
+                                     [2mrefuses a transition the pipeline's status machine doesn't allow (e.g. planned -> review)[0m
+                                     [2mstatuses: backlog, planned, inProgress, blocked, review, readyToMerge, done[0m
+  [1mlitecode ticket note[0m <id> --file <path>     append the file's contents as a note to a ticket's body
+                                     [2mpair with --project <primary-checkout> to write there from an isolated worktree (ADR 0020)[0m
+  [1mlitecode resume[0m <ticket> [--json]   reconstruct where an implementer run left off, from the ticket's progress
+                                     journal note, cross-checked against the worktree/branch/PR; prints the
+                                     step to resume at, or the discrepancies blocking that
+  [1mlitecode verify-report[0m [--file <path>] [--json]
+                                     check an implementer's final report (STATUS/TICKET/BRANCH/PR/CHECK_OUTPUT)
+                                     against git, gh and the ticket buffer; exits 1 on any contradiction
+                                     [2mreads the report from stdin when --file is omitted[0m
+  [1mlitecode guard-branch[0m               refuse (exit 1) a commit on the default branch, unless it holds only ticket files
+                                     [2mcalled from .githooks/pre-commit; not meant to be run by a human[0m
+
+[1mDiagnose[0m
+  [1mlitecode doctor[0m                     the single diagnostic: config, routing rules (skills exist, stack covered),
+                                     ticket files, stranded worktrees/branches, PR-less branches, stale
+                                     review/readyToMerge tickets, lockfile drift
+                                     [2mGitHub checks report 'non vérifié' without gh[0m
+  [1mlitecode status[0m                     show installed packs + drift
+  [1mlitecode token-report[0m [--session <id>] [--project <path>]
+                                     tokens per agent (main session and each sub-agent type) from the Claude Code
+                                     transcripts in ~/.claude/projects, sorted by total; latest session by default
+
+Global: --project <dir>   target repo (default: cwd)
+
+
+--- stderr

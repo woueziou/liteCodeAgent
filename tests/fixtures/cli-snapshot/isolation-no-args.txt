@@ -1,0 +1,5 @@
+exit: 1
+--- stdout
+[31musage: litecode isolation start|end <ticket> [--mode auto|worktree|inline] [--target <target>][0m
+
+--- stderr

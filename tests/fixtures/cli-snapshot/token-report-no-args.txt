@@ -1,0 +1,5 @@
+exit: 1
+--- stdout
+[33mNo Claude Code transcripts found in <home>/.claude/projects/<root-slug> (run from, or pass --project, the checkout Claude Code was started in)[0m
+
+--- stderr
