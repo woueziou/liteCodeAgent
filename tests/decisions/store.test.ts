@@ -90,3 +90,13 @@ test("a symlink resolving outside the project is rejected on every read, not onl
     expect(errors[0]!.error).toContain("resolves outside");
   }
 });
+
+test("a README.md next to the ADRs is not an ADR and is not a load error", async () => {
+  const root = await tmpRoot();
+  await mkdir(join(root, "docs/decisions"), { recursive: true });
+  await writeFile(join(root, "docs/decisions/0017-read-only-dashboard.md"), adrText("0017", "Read-only dashboard"));
+  await writeFile(join(root, "docs/decisions/README.md"), "# Architecture decision records\n\nNo status here.\n");
+  const { adrs, errors } = await listAdrsDetailed(root, "docs/decisions");
+  expect(adrs.map((a) => a.id)).toEqual(["0017"]);
+  expect(errors).toEqual([]);
+});
