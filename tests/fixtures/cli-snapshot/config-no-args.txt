@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+
+--- stderr
+[31m
+Unknown config command: --project[0m

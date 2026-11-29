@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+
+--- stderr
+[31m
+No litecode.config.json at <root>/litecode.config.json. Run `litecode init` in the target repo first.[0m

@@ -1,0 +1,5 @@
+exit: 1
+--- stdout
+[31m--project takes its value as a separate argument: --project <dir>[0m
+
+--- stderr

@@ -1,0 +1,5 @@
+exit: 1
+--- stdout
+[31m--project requires a non-empty directory path[0m
+
+--- stderr
