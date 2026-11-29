@@ -111,3 +111,17 @@ test("surfaces the git error when the pull cannot fast-forward", async () => {
     await rm(f.base, { recursive: true, force: true });
   }
 });
+
+test("a kit added as a git worktree (.git is a file) is recognised as a git checkout", async () => {
+  const f = await fixture();
+  try {
+    const wt = join(f.base, "wt");
+    await git(f.clone, "worktree", "add", wt, "-b", "kit-wt", "origin/main");
+    expect((await Bun.file(join(wt, ".git")).text()).startsWith("gitdir:")).toBe(true);
+    const res = await upgrade(wt);
+    expect(res.log.join("\n")).not.toContain("package cache");
+    expect(res.log[0]).toMatch(/^already up to date \([0-9a-f]+\)$/);
+  } finally {
+    await rm(f.base, { recursive: true, force: true });
+  }
+});

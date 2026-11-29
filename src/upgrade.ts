@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 /**
  * Updates the kit clone in place. The CLI runs from that clone, so this is a self-update;
  * `updated` tells the caller the code on disk is now newer than the code running.
@@ -16,7 +18,8 @@ export async function upgrade(kitRoot: string): Promise<{ log: string[]; updated
     return out.trim();
   };
 
-  if (!(await Bun.file(`${kitRoot}/.git/HEAD`).exists())) {
+  // `.git` is a directory in a clone but a file (`gitdir: ...`) in a worktree or submodule.
+  if (!existsSync(`${kitRoot}/.git`)) {
     log.push("This copy is managed by Bun's package cache; there is no checkout to pull.");
     log.push("Use `bunx litecodeagent@latest <command>` when you need to force the latest release.");
     return { log, updated: false };
