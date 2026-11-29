@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ConfigSchema } from "../src/config.ts";
@@ -29,13 +29,18 @@ const base = () =>
 
 async function project(content?: string): Promise<{ root: string; path: string }> {
   const root = await mkdtemp(join(tmpdir(), "litecode-config-edit-"));
+  dirs.push(root);
   const path = join(root, "litecode.config.json");
   if (content !== undefined) await Bun.write(path, content);
   return { root, path };
 }
 
 const spies: { mockRestore(): void }[] = [];
-afterEach(() => spies.splice(0).forEach((s) => s.mockRestore()));
+const dirs: string[] = [];
+afterEach(async () => {
+  spies.splice(0).forEach((s) => s.mockRestore());
+  await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true })));
+});
 function captureLog(): string[] {
   const lines: string[] = [];
   spies.push(spyOn(console, "log").mockImplementation((...a: unknown[]) => void lines.push(a.join(" "))));
@@ -58,7 +63,7 @@ test("target and pack helpers refuse emptying the config and removing core", () 
   expect(removeTargets(c, ["codex"]).targets).toEqual(["claude-code"]);
   expect(removeTargets(c, ["codex"]).target).toBe("claude-code");
   expect(() => removePacks(c, ["core"])).toThrow(/core pack cannot be removed/);
-  expect(() => removePacks(addPacks(c, ["web"]), ["web", "x"]).packs).not.toThrow();
+  expect(removePacks(addPacks(c, ["web"]), ["web", "x"]).packs).toEqual(["core"]);
   expect(withPacks(c, ["web"]).packs).toEqual(["core", "web"]);
 });
 
