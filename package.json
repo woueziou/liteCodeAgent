@@ -43,7 +43,7 @@
     "litecode": "bun run src/cli.ts",
     "check": "tsc --noEmit",
     "test": "bun test",
-    "lint": "biome lint . && biome format --changed --since=origin/main --no-errors-on-unmatched .",
+    "lint": "git rev-parse --verify -q origin/main >/dev/null && biome lint --error-on-warnings . && biome format --changed --since=origin/main --no-errors-on-unmatched .",
     "format": "biome format --write ."
   },
   "dependencies": {
