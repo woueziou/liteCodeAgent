@@ -186,6 +186,12 @@ test("a rewrite keeps the configured values of every known key", async () => {
 
 test("interactive edit refuses to run without a TTY", async () => {
   const { root } = await project(JSON.stringify(base()));
-  spies.push(spyOn(process.stdin, "isTTY", "get").mockReturnValue(false as never));
-  await expect(applyConfigMutation(root, PACKS, { kind: "edit" })).rejects.toThrow(/requires a TTY/);
+  const had = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+  Object.defineProperty(process.stdin, "isTTY", { value: false, configurable: true });
+  try {
+    await expect(applyConfigMutation(root, PACKS, { kind: "edit" })).rejects.toThrow(/requires a TTY/);
+  } finally {
+    if (had) Object.defineProperty(process.stdin, "isTTY", had);
+    else delete (process.stdin as { isTTY?: boolean }).isTTY;
+  }
 });
