@@ -72,4 +72,4 @@ Facts about GitHub were checked by the spike of ticket 0093 (`docs/specs/github-
 3. May the committed `docs/dashboard.html` snapshot carry issue content for a private repository in github mode?
 4. One Project per repository, or one shared across repositories?
 5. Widen the id pattern beyond 9999 now, or leave it out of scope?
-6. ADR number 0026 is unused; is that deliberate? This ADR takes 0028.
+6. ADR number 0026 is not unused: `0026-litecode-uninstall-removes-only-what-a-lockfile-vouches-for.md` (commit 6859149) sits on the pushed, unmerged branch `origin/restructure/0093-uninstall`, so main has no 0026 yet. This ADR takes 0028 and leaves 0026 to that branch.

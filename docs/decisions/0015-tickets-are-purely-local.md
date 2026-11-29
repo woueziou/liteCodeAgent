@@ -8,6 +8,8 @@ task: "0030"
 Status: accepted
 Date: 2026-09-23
 
+Amended by: ADR 0028 (proposed)
+
 ## Context
 
 ADR 0012 made the local ticket file the sole source of truth for pipeline state, but kept
