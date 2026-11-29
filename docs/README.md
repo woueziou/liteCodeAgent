@@ -10,9 +10,9 @@ Start here if you are new to the repository. Read in this order; each step is sh
    - [0021](decisions/0021-size-proportional-implementation-flow.md) size-proportional implementation flow (accepted)
    - [0023](decisions/0023-isolation-mode-chosen-from-the-install-target.md) isolation mode chosen from the install target (accepted)
 3. [`tickets/README.md`](tickets/README.md): the ticket contract and lifecycle.
-4. [`specs/`](specs/): specifications and measurements, e.g. [`closer-handoff-contract.md`](specs/closer-handoff-contract.md).
-5. [`agents/`](agents/): conventions the agents follow ([domain](agents/domain.md), [issue tracker](agents/issue-tracker.md), [triage labels](agents/triage-labels.md)).
+4. `specs/`: specifications and measurements, e.g. [`closer-handoff-contract.md`](specs/closer-handoff-contract.md).
+5. `agents/`: conventions the agents follow ([domain](agents/domain.md), [issue tracker](agents/issue-tracker.md), [triage labels](agents/triage-labels.md)).
 
 Commands and conventions: [`CLAUDE.md`](../CLAUDE.md) and the [root README](../README.md). Run `bun run check` (tsc) and `bun test` before proposing a change.
 
-Other material: [`design/`](design/) (the dashboard design file), [`upgrading-to-1.0.md`](upgrading-to-1.0.md).
+Other material: [`design/litecode-design.pen`](design/litecode-design.pen) (the dashboard design file), [`upgrading-to-1.0.md`](upgrading-to-1.0.md).

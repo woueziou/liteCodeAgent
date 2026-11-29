@@ -15,7 +15,7 @@ Date: YYYY-MM-DD
 ## Consequences
 ```
 
-The `# NNNN. Title` heading and the `Status:` and `Date:` lines are required: `src/decisions/store.ts` reports a file without them as a load error. Later sections vary (alternatives, open questions, measurements); look at a recent ADR such as [0027](0027-hand-the-tail-of-an-implementer-run-to-a-fresh-context-closer.md). A file may start with a `generated_by` / `task` front matter. When a decision is replaced, keep the old file and change its `Status:` line to point at the new one.
+The `# NNNN. Title` heading and the `Status:` and `Date:` lines are required: `src/decisions/store.ts` reports a file without them as a load error. Most ADRs use these sections, but not all do, and later sections vary (alternatives, open questions, measurements); look at a recent ADR such as [0027](0027-hand-the-tail-of-an-implementer-run-to-a-fresh-context-closer.md). A file may start with a `generated_by` / `task` front matter. When a decision is replaced, keep the old file and change its `Status:` line to point at the new one.
 
 ## Choosing the next number
 
@@ -25,7 +25,7 @@ Take the highest number found on `main` **and on every open branch** (`git branc
 
 - **0003, 0004, 0005** were never written. Early tickets reserved them in their plan (an optional project language, the pre-flight check, a neutral state directory, init provider selection, a file-first status) but the decisions ended up under other numbers (0006 and 0011) or got no ADR. They are abandoned reservations, not deliberate gaps. Do not reuse them.
 - **0026** exists, but not on `main`: `0026-litecode-uninstall-removes-only-what-a-lockfile-vouches-for.md` lives on the unmerged branch `restructure/0093-uninstall`. It will appear here when that branch merges. Do not reuse it.
-- **0028** (GitHub issues as a second ticket backend, proposed) exists only on an open branch and is not on `main` yet.
+- **0028** (GitHub issues as a second ticket backend, proposed) exists only on an open branch (local, not pushed) and is not on `main` yet. Update or remove these two bullets when 0026 or 0028 lands on `main`.
 
 ## Index
 
