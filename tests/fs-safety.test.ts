@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, mkdir, symlink, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, symlink, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { assertContained, isPathEscapeError, PathEscapeError } from "../src/fs-safety.ts";
@@ -22,7 +22,7 @@ test("assertContained returns the real path of a file inside the boundary", asyn
 test("assertContained accepts the boundary itself", async () => {
   const root = await tmp();
   try {
-    expect(await assertContained(root, root)).toBe(await assertContained(root, root));
+    expect(await assertContained(root, root)).toBe(await realpath(root));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
