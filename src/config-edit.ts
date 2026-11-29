@@ -21,10 +21,14 @@ export function parseTargetList(value: string): InstallTarget[] {
   return unique;
 }
 
-export function parsePackList(value: string): string[] {
+function parsePackNames(value: string): string[] {
   const packs = value.split(",").map((part) => part.trim()).filter(Boolean);
   if (packs.length === 0) throw new Error("Choose at least one pack.");
-  return ensureCore(packs);
+  return packs;
+}
+
+export function parsePackList(value: string): string[] {
+  return ensureCore(parsePackNames(value));
 }
 
 function ensureCore(packs: string[]): string[] {
@@ -241,7 +245,8 @@ export async function applyConfigMutation(
       break;
     }
     case "packs": {
-      const packs = parsePackList(mutation.value);
+      // `remove` names packs to drop: forcing core into the list would make every removal refuse.
+      const packs = mutation.action === "remove" ? parsePackNames(mutation.value) : parsePackList(mutation.value);
       next =
         mutation.action === "set" ? withPacks(config, packs)
         : mutation.action === "add" ? addPacks(config, packs)
