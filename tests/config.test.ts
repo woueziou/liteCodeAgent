@@ -3,14 +3,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ConfigSchema } from "../src/config.ts";
-import {
-  addPacks,
-  addTargets,
-  applyConfigMutation,
-  parseSetValue,
-  removeTargets,
-  withTargets,
-} from "../src/config-edit.ts";
+import { addTargets, applyConfigMutation, parseSetValue, removeTargets, withTargets } from "../src/config-edit.ts";
 import { init } from "../src/init.ts";
 import { buildPlan } from "../src/install.ts";
 import { selectedTargets } from "../src/config.ts";
@@ -47,7 +40,7 @@ test("a config predating the ticket buffer, with no `tickets` key at all, still 
   });
 });
 
-test("`project.ci.testChecks` defaults to [\"test\"] and is configurable (ticket 0059)", () => {
+test('`project.ci.testChecks` defaults to ["test"] and is configurable (ticket 0059)', () => {
   const base = {
     target: "claude-code",
     packs: ["core"],

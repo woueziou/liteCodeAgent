@@ -14,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Biome's format check runs on the files changed against the base branch.
+          fetch-depth: 0
       # Bump Bun: change `.bun-version` (single source of truth), then set
       # `@types/bun` in package.json to the same number, run `bun install` and
       # commit bun.lock; raise `engines.bun` only if the floor must follow.
@@ -23,3 +26,4 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun test
+      - run: bun run lint

@@ -205,8 +205,8 @@ test("Host header validation: a missing Host header is rejected (never reaches 2
   // HTTP/1.0 makes Host optional at the protocol level, so this reaches our handler
   // instead of being rejected upstream by Bun's own HTTP/1.1 Host requirement.
   let buf = "";
-  const statusLine = await new Promise<string>(async (resolvePromise) => {
-    await Bun.connect({
+  const statusLine = await new Promise<string>((resolvePromise) => {
+    void Bun.connect({
       hostname: "127.0.0.1",
       port,
       socket: {
@@ -385,5 +385,5 @@ test("filters the queue from the request's query string", async () => {
   const res = await fetch(`http://127.0.0.1:${port}/?label=bug`);
   const html = await res.text();
   expect(html).toContain("0001-alpha");
-  expect(html).not.toContain("id=\"ticket-0002-beta\"");
+  expect(html).not.toContain('id="ticket-0002-beta"');
 });

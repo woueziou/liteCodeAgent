@@ -9,7 +9,6 @@ import { hash, readLockfile, writeLockfile } from "../src/lockfile.ts";
 import { applyUpgrade, hasChanges, planUpgrade, type MigrationPlan } from "../src/project-upgrade.ts";
 
 const PACKS = join(import.meta.dir, "..", "packs");
-const EXAMPLE = join(import.meta.dir, "..", "examples", "ts-employee-service.litecode.config.json");
 const CLI = join(import.meta.dir, "..", "src", "cli.ts");
 
 const V1_TICKET = `---
@@ -74,7 +73,12 @@ async function legacyProject(): Promise<string> {
   raw.project.agentSkills.sync = ["github-project-sync", "agent-attribution"];
   raw.project.agentSkills.reviewer = [...raw.project.agentSkills.reviewer, "github-project-sync"];
   raw.project.board = { enabled: true, owner: "demo", dataFile: ".claude/data/board.json" };
-  raw.project.tickets = { enabled: true, dir: "docs/tickets", autoStateFile: ".claude/data/ticket-sync-auto-state.json", autoMinIntervalMs: 60000 };
+  raw.project.tickets = {
+    enabled: true,
+    dir: "docs/tickets",
+    autoStateFile: ".claude/data/ticket-sync-auto-state.json",
+    autoMinIntervalMs: 60000,
+  };
   await Bun.write(join(root, "litecode.config.json"), `${JSON.stringify(raw, null, 2)}\n`);
 
   await Bun.write(join(root, "docs/tickets/0001-old-ticket.md"), V1_TICKET);
@@ -191,7 +195,12 @@ test("a failed change stops the upgrade and says what was already applied", asyn
       skipped: [],
       changes: [
         { summary: "first", apply: async () => void log.push("first") },
-        { summary: "second", apply: async () => { throw new Error("disk full"); } },
+        {
+          summary: "second",
+          apply: async () => {
+            throw new Error("disk full");
+          },
+        },
         { summary: "third", apply: async () => void log.push("third") },
       ],
     },
@@ -307,12 +316,15 @@ test("the config keeps its own indentation when obsolete settings are removed", 
   await applyUpgrade(await plan(root), () => {});
   const text = await Bun.file(join(root, "litecode.config.json")).text();
   expect(text).toMatch(/^\t"project"/m);
-  expect(text).not.toMatch(/^  "project"/m);
+  expect(text).not.toMatch(/^ {2}"project"/m);
 });
 
 test("an invalid ticket is reported, not silently skipped", async () => {
   const root = await legacyProject();
-  await Bun.write(join(root, "docs/tickets/0002-broken.md"), V1_TICKET.replace("priority: medium", "priority: urgent").replace("0001-old-ticket", "0002-broken"));
+  await Bun.write(
+    join(root, "docs/tickets/0002-broken.md"),
+    V1_TICKET.replace("priority: medium", "priority: urgent").replace("0001-old-ticket", "0002-broken"),
+  );
   const tickets = (await plan(root)).find((p) => p.id === "tickets")!;
   expect(tickets.skipped.map((s) => s.summary)).toContain("leave docs/tickets/0002-broken.md as it is");
 });
@@ -438,9 +450,7 @@ test("a data folder symlinked within the project: the file is deleted, the link 
     raw.project.board.dataFile = "./.claude/data/board.json";
   });
   const plans = await plan(root);
-  expect(plans.find((p) => p.id === "legacy-data")!.changes.map((c) => c.summary)).toEqual([
-    "delete .claude/data/board.json",
-  ]);
+  expect(plans.find((p) => p.id === "legacy-data")!.changes.map((c) => c.summary)).toEqual(["delete .claude/data/board.json"]);
   await applyUpgrade(plans, () => {});
   expect((await lstat(join(root, ".claude/data"))).isSymbolicLink()).toBe(true);
   expect(await Bun.file(join(root, "cache/data/board.json")).exists()).toBe(false);

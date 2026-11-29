@@ -70,10 +70,7 @@ test("a PR that doesn't resolve is an error", async () => {
 });
 
 test("a PR for a different branch is an error", async () => {
-  const found = await errors(
-    parsed(GOOD),
-    probes({ prView: async () => ({ kind: "found", headRefName: "other", state: "OPEN" }) }),
-  );
+  const found = await errors(parsed(GOOD), probes({ prView: async () => ({ kind: "found", headRefName: "other", state: "OPEN" }) }));
   expect(found[0]).toContain("is for branch 'other'");
 });
 
@@ -102,15 +99,15 @@ test("pr-opened-for-review without a PR or a check run is an error", async () =>
 test("a force-pushed PR head ref is a warning, not an error", async () => {
   const findings = await verifyReport(parsed(GOOD), probes({ forcePushed: async () => ({ kind: "yes", count: 2 }) }));
   expect(findings).toEqual([
-    { severity: "warn", message: "PR 'https://github.com/o/r/pull/7' head ref was force-pushed 2 time(s) — already-pushed history was rewritten" },
+    {
+      severity: "warn",
+      message: "PR 'https://github.com/o/r/pull/7' head ref was force-pushed 2 time(s) — already-pushed history was rewritten",
+    },
   ]);
 });
 
 test("an unknown force-push check is a warning too", async () => {
-  const findings = await verifyReport(
-    parsed(GOOD),
-    probes({ forcePushed: async () => ({ kind: "unknown", reason: "offline" }) }),
-  );
+  const findings = await verifyReport(parsed(GOOD), probes({ forcePushed: async () => ({ kind: "unknown", reason: "offline" }) }));
   expect(findings).toEqual([
     { severity: "warn", message: "could not check whether PR 'https://github.com/o/r/pull/7' was force-pushed: offline" },
   ]);
@@ -157,9 +154,7 @@ test("blocked-github-unavailable has no expected ticket status", async () => {
 
 test("a ticket with no local file is only a warning", async () => {
   const findings = await verifyReport(parsed(GOOD), probes({ ticketStatus: async () => undefined }));
-  expect(findings).toEqual([
-    { severity: "warn", message: "no ticket file found for TICKET 0045 — its status could not be checked" },
-  ]);
+  expect(findings).toEqual([{ severity: "warn", message: "no ticket file found for TICKET 0045 — its status could not be checked" }]);
 });
 
 test("a PR on another repo is an error, whatever its branch", async () => {
@@ -179,10 +174,7 @@ test("quoted or annotated n/a counts as no claim", () => {
 });
 
 test("an unknown branch file list is a warning, and nothing counts as leaked", async () => {
-  const findings = await verifyReport(
-    parsed(GOOD),
-    probes({ dirtyFiles: async () => ["src/a.ts"], branchFiles: async () => null }),
-  );
+  const findings = await verifyReport(parsed(GOOD), probes({ dirtyFiles: async () => ["src/a.ts"], branchFiles: async () => null }));
   expect(findings.map((f) => f.severity)).toEqual(["warn", "warn"]);
   expect(findings[0]!.message).toContain("leak check is incomplete");
 });
@@ -199,10 +191,7 @@ test("branch files left dirty in the primary checkout are an error; unrelated di
 });
 
 test("a readyToMerge ticket with a failing PR check is an error", async () => {
-  const found = await errors(
-    parsed(GOOD),
-    probes({ ticketStatus: async () => "readyToMerge", prChecks: async () => ({ kind: "fail" }) }),
-  );
+  const found = await errors(parsed(GOOD), probes({ ticketStatus: async () => "readyToMerge", prChecks: async () => ({ kind: "fail" }) }));
   expect(found).toEqual(["PR 'https://github.com/o/r/pull/7' has a failing check, but the ticket is readyToMerge"]);
 });
 
@@ -261,7 +250,13 @@ test("a ticket still in review is not checked against CI at all", async () => {
   let called = false;
   const findings = await verifyReport(
     parsed(GOOD),
-    probes({ ticketStatus: async () => "review", prChecks: async () => ((called = true), { kind: "fail" }) }),
+    probes({
+      ticketStatus: async () => "review",
+      prChecks: async () => {
+        called = true;
+        return { kind: "fail" };
+      },
+    }),
   );
   expect(called).toBe(false);
   expect(findings).toEqual([]);
@@ -277,7 +272,15 @@ test("CI: parses the fixed enum, case-insensitively, and anything else is no cla
 test("an ISSUE: #n from an older prompt is a GitHub issue: warned about, never looked up as a ticket", async () => {
   const r = parsed("STATUS: in-progress-blocked\nISSUE: #45\nBRANCH: n/a");
   let lookedUp = false;
-  const findings = await verifyReport(r, probes({ ticketStatus: async () => ((lookedUp = true), "planned") }));
+  const findings = await verifyReport(
+    r,
+    probes({
+      ticketStatus: async () => {
+        lookedUp = true;
+        return "planned";
+      },
+    }),
+  );
   expect(lookedUp).toBe(false);
   expect(findings).toEqual([{ severity: "warn", message: expect.stringContaining("ISSUE #45 is a GitHub issue number") }]);
 });
@@ -292,7 +295,13 @@ test("force-push is not probed for a PR that did not resolve", async () => {
   let called = false;
   await verifyReport(
     parsed(GOOD),
-    probes({ prView: async () => ({ kind: "missing" }), forcePushed: async () => ((called = true), { kind: "no" }) }),
+    probes({
+      prView: async () => ({ kind: "missing" }),
+      forcePushed: async () => {
+        called = true;
+        return { kind: "no" };
+      },
+    }),
   );
   expect(called).toBe(false);
 });

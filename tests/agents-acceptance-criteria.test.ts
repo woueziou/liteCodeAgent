@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { listPacks, loadPack } from "../src/packs.ts";
+import { loadPack } from "../src/packs.ts";
 
 const PACKS = join(import.meta.dir, "..", "packs");
 
@@ -32,9 +32,7 @@ test("reviewer checks each acceptance criterion with proof, using the full statu
 
 test("any non-satisfied criterion (partial, missing, or contradictory) caps the verdict at changes-requested", async () => {
   const source = await reviewerSource();
-  expect(source).toMatch(
-    /other than `satisfied` — `partial`, `missing`, or `contradictory` — caps `VERDICT` at `changes-requested`/,
-  );
+  expect(source).toMatch(/other than `satisfied` — `partial`, `missing`, or `contradictory` — caps `VERDICT` at `changes-requested`/);
 });
 
 test("a ticket with no acceptance-criteria section is handled explicitly, never invented", async () => {

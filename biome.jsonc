@@ -1,0 +1,32 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  // Ticket 0095. The initial formatting pass is ticket 0096: until it lands, the format check only
+  // runs on touched files (`biome check --staged` in the pre-commit hook, `biome ci --changed` in CI).
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": false },
+  "files": { "includes": ["src/**", "tests/**", "scripts/**"] },
+  "assist": { "enabled": false },
+  // Style measured on the existing code: 2 spaces, double quotes, semicolons, trailing commas.
+  // lineWidth 140 is the width that rewrites the fewest files (78 of 155; 100 would rewrite 119).
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 140 },
+  "javascript": { "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // 297 hits: `arr[i]!` and `match[1]!` are the project's idiom under noUncheckedIndexedAccess; tsc is the real guard.
+        "noNonNullAssertion": "off",
+        // 26 hits: string concatenation kept where it reads better than a template (mostly test fixtures).
+        "useTemplate": "off"
+      },
+      "suspicious": {
+        // 9 hits: `while ((m = re.exec(s)))` loops, deliberate.
+        "noAssignInExpressions": "off",
+        // 9 hits: the regexes strip ANSI escapes on purpose.
+        "noControlCharactersInRegex": "off",
+        // 18 hits: casts around untyped provider SDK payloads and test doubles; typing them is out of scope here.
+        "noExplicitAny": "off"
+      }
+    }
+  }
+}

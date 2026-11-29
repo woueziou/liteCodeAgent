@@ -10,7 +10,6 @@ import { cleanedConfig, obsoleteConfig } from "../src/project-upgrade-config.ts"
 
 const PACKS = join(import.meta.dir, "..", "packs");
 const CLI = join(import.meta.dir, "..", "src", "cli.ts");
-const EXAMPLE = join(import.meta.dir, "..", "examples", "ts-employee-service.litecode.config.json");
 
 const scratch: string[] = [];
 afterAll(async () => {
@@ -69,9 +68,7 @@ test("the generated file holds only the minimal keys, and detects name, branch, 
 
   const raw = await readConfig(root);
   expect(Object.keys(raw).sort()).toEqual(["packs", "project", "targets"]);
-  expect(Object.keys(raw.project).sort()).toEqual([
-    "checkCommand", "defaultBranch", "domains", "name", "repo", "typecheckCommands",
-  ]);
+  expect(Object.keys(raw.project).sort()).toEqual(["checkCommand", "defaultBranch", "domains", "name", "repo", "typecheckCommands"]);
   expect(raw.project).toMatchObject({
     name: "demo-service",
     repo: "acme/demo-service",
