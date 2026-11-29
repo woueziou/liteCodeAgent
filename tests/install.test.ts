@@ -8,7 +8,6 @@ import { buildPlan, applyPlan } from "../src/install.ts";
 import { readLockfile } from "../src/lockfile.ts";
 
 const PACKS = join(import.meta.dir, "..", "packs");
-const EXAMPLE = join(import.meta.dir, "..", "examples", "ts-employee-service.litecode.config.json");
 
 async function exampleConfig() {
   return ConfigSchema.parse(await legacyExampleJson());
@@ -179,7 +178,7 @@ test("a pre-existing project-owned .githooks/pre-commit (no prior litecodeagent 
   const config = await exampleConfig();
   const root = await targetRepo();
   const hookPath = join(root, ".githooks", "pre-commit");
-  await Bun.write(hookPath, "#!/usr/bin/env bash\necho \"this project's own hook\"\n");
+  await Bun.write(hookPath, '#!/usr/bin/env bash\necho "this project\'s own hook"\n');
 
   const plan = await buildPlan(root, PACKS, config);
   expect(plan.hook!.status).toBe("preexisting");
@@ -192,7 +191,7 @@ test("install/upgrade prints a notice with the exact line to add when a pre-exis
   const config = await exampleConfig();
   const root = await targetRepo();
   const hookPath = join(root, ".githooks", "pre-commit");
-  await Bun.write(hookPath, "#!/usr/bin/env bash\necho \"this project's own hook\"\n");
+  await Bun.write(hookPath, '#!/usr/bin/env bash\necho "this project\'s own hook"\n');
 
   const plan = await buildPlan(root, PACKS, config);
   const logs: string[] = [];
@@ -219,7 +218,7 @@ test("a pre-existing hook in a subdirectory project also gets a cd-into-project 
   const projectRoot = join(repoRoot, "sub");
   await Bun.write(join(projectRoot, ".claude", "skills", "orpc-expert", "SKILL.md"), "---\nname: orpc-expert\n---\n");
   const hookPath = join(projectRoot, ".githooks", "pre-commit");
-  await Bun.write(hookPath, "#!/usr/bin/env bash\necho \"this project's own hook\"\n");
+  await Bun.write(hookPath, '#!/usr/bin/env bash\necho "this project\'s own hook"\n');
 
   const plan = await buildPlan(projectRoot, PACKS, config);
   expect(plan.hook!.status).toBe("preexisting");

@@ -33,3 +33,12 @@ if command -v bun >/dev/null 2>&1; then
 else
   echo "pre-commit: bun not found, skipping the branch guard (install Bun to enforce it)." >&2
 fi
+
+# Ticket 0095: Biome lint and format check on the staged files only (the repo is not reformatted
+# wholesale, ticket 0096 does that). Files outside biome.jsonc `files.includes` (tickets, docs) are
+# ignored, so a commit made only of ticket files passes.
+if [[ -x node_modules/.bin/biome ]]; then
+  node_modules/.bin/biome check --staged --no-errors-on-unmatched --error-on-warnings
+else
+  echo "pre-commit: Biome not installed (run bun install), skipping lint and format." >&2
+fi

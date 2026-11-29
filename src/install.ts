@@ -8,7 +8,7 @@ import { preflightRefusal, render, referencedPaths, templateProject } from "./te
 import { delegationHelpers, packAgentNames, packInlineSources } from "./delegation.ts";
 import { templateContext } from "./handoff.ts";
 import { configSkills, INSTALL_HANDOFF, skipForHandoff, skipSkill, withoutInstallKey } from "./skill-filter.ts";
-import { hash, readLockfile, writeLockfile, writeLockfileStable, type Lockfile } from "./lockfile.ts";
+import { hash, readLockfile, writeLockfileStable, type Lockfile } from "./lockfile.ts";
 
 export type PlanEntry = {
   rel: string;
@@ -164,9 +164,7 @@ function renderCodexAgent(data: Frontmatter, body: string): string {
   const tierToEffort: Record<string, string> = { fast: "low", balanced: "medium", reasoning: "high" };
   const effort = tierToEffort[data.tier ?? "balanced"] ?? "medium";
   const tools = parseList(data.tools);
-  const sandbox = tools.some((tool) => ["Edit", "Write", "Bash"].includes(tool))
-    ? "workspace-write"
-    : "read-only";
+  const sandbox = tools.some((tool) => ["Edit", "Write", "Bash"].includes(tool)) ? "workspace-write" : "read-only";
   const skills = parseList(data.skills);
   const skillNote = skills.length
     ? `\n\nAvailable project skills: ${skills.map((skill) => `\`${skill}\``).join(", ")}. Load the relevant skill instructions before applying them.`
@@ -184,8 +182,14 @@ function renderCodexAgent(data: Frontmatter, body: string): string {
 
 function renderOpenCodeAgent(data: Frontmatter, body: string): string {
   const toolMap: Record<string, string> = {
-    Read: "read", Edit: "edit", Write: "write", Bash: "bash", Grep: "grep",
-    Glob: "glob", Agent: "task", Skill: "skill",
+    Read: "read",
+    Edit: "edit",
+    Write: "write",
+    Bash: "bash",
+    Grep: "grep",
+    Glob: "glob",
+    Agent: "task",
+    Skill: "skill",
   };
   const tools = Object.fromEntries(Object.values(toolMap).map((name) => [name, false]));
   for (const tool of parseList(data.tools)) {
@@ -213,11 +217,23 @@ function renderOpenCodeAgent(data: Frontmatter, body: string): string {
 
 function renderKiloAgent(data: Frontmatter, body: string): string {
   const permissions: Record<string, string> = {
-    read: "deny", edit: "deny", bash: "deny", glob: "deny", grep: "deny", task: "deny", skill: "deny",
+    read: "deny",
+    edit: "deny",
+    bash: "deny",
+    glob: "deny",
+    grep: "deny",
+    task: "deny",
+    skill: "deny",
   };
   const toolMap: Record<string, string> = {
-    Read: "read", Edit: "edit", Write: "edit", Bash: "bash", Grep: "grep",
-    Glob: "glob", Agent: "task", Skill: "skill",
+    Read: "read",
+    Edit: "edit",
+    Write: "edit",
+    Bash: "bash",
+    Grep: "grep",
+    Glob: "glob",
+    Agent: "task",
+    Skill: "skill",
   };
   for (const tool of parseList(data.tools)) {
     if (toolMap[tool]) permissions[toolMap[tool]!] = "allow";
@@ -290,10 +306,14 @@ function renderWorkflow(source: string, target: InstallTarget): string {
     ].join("\n");
   }
   if (target === "codex") {
-    return serializeFrontmatter({
-      name: "litecode",
-      description: "Run the LiteCodeAgent discussion and planning workflow for an idea, feature, bug, or documentation request. Invoke when the user types /litecode <request> or $litecode <request>.",
-    }, `${workflow}\n\nWhen invoked, treat the text following /litecode or $litecode as the raw request. Delegate to the installed \`orchestrator\` Codex subagent and wait for its result; if you can't spawn it, run \`litecode run orchestrator --prompt-file <file>\` via the shell instead (ADR 0014) — never improvise the orchestrator's sequence yourself. Stop after presenting the plan. Never create an issue, update a board, or implement the work.\n`);
+    return serializeFrontmatter(
+      {
+        name: "litecode",
+        description:
+          "Run the LiteCodeAgent discussion and planning workflow for an idea, feature, bug, or documentation request. Invoke when the user types /litecode <request> or $litecode <request>.",
+      },
+      `${workflow}\n\nWhen invoked, treat the text following /litecode or $litecode as the raw request. Delegate to the installed \`orchestrator\` Codex subagent and wait for its result; if you can't spawn it, run \`litecode run orchestrator --prompt-file <file>\` via the shell instead (ADR 0014) — never improvise the orchestrator's sequence yourself. Stop after presenting the plan. Never create an issue, update a board, or implement the work.\n`,
+    );
   }
   if (target === "opencode" || target === "kilo-code") {
     return [
@@ -347,10 +367,7 @@ export type MissingConfigPath = { path: string; sources: string[] };
  * so there is no finer granularity to report: either the whole block is present (in which
  * case its own required fields are already schema-enforced) or it's entirely absent.
  */
-export function missingWebConfigPaths(
-  files: { rel: string; source: string; packName: string }[],
-  web: unknown,
-): MissingConfigPath[] {
+export function missingWebConfigPaths(files: { rel: string; source: string; packName: string }[], web: unknown): MissingConfigPath[] {
   if (web !== undefined) return [];
   const sources = new Set<string>();
   for (const file of files) {
@@ -366,10 +383,7 @@ export function missingWebConfigPaths(
  * Pre-flight: fail before any render/write with an actionable error, instead of letting
  * the strict template renderer throw a raw `TemplateError` mid-render (see #17).
  */
-function validateRequiredConfigPaths(
-  config: Config,
-  files: { rel: string; source: string; packName: string }[],
-): void {
+function validateRequiredConfigPaths(config: Config, files: { rel: string; source: string; packName: string }[]): void {
   const missing = missingWebConfigPaths(files, config.project.web);
   if (missing.length === 0) return;
   throw new Error(
@@ -392,7 +406,12 @@ function outputFiles(
     file.source,
     templateContext(config.project, target, templateProject(config.project)),
     `${file.rel}`,
-    delegationHelpers(target, { agents, tiers: config.tiers, referenceRoot: target === "claude-code" ? config.outDir : undefined, inlineSources: inline }),
+    delegationHelpers(target, {
+      agents,
+      tiers: config.tiers,
+      referenceRoot: target === "claude-code" ? config.outDir : undefined,
+      inlineSources: inline,
+    }),
   );
   const parsed = parseFrontmatter(rendered, file.rel);
   const skillName = /^skills\/([^/]+)\/SKILL\.md$/.exec(file.rel)?.[1];
@@ -499,7 +518,12 @@ function referencedSkills(
   for (const { pack } of packs) {
     for (const file of pack.files) {
       if (!/^agents\/[^/]+\.md$/.test(file.rel)) continue;
-      const rendered = render(file.source, templateContext(config.project, "claude-code", templateProject(config.project)), file.rel, helpers);
+      const rendered = render(
+        file.source,
+        templateContext(config.project, "claude-code", templateProject(config.project)),
+        file.rel,
+        helpers,
+      );
       for (const skill of parseList(parseFrontmatter(rendered, file.rel).data.skills)) wanted.add(skill);
     }
   }
@@ -622,12 +646,16 @@ export async function applyPlan(
   }
 
   for (const [target, files] of filesByTarget) {
-    await writeLockfileStable(projectRoot, {
-      litecodeVersion,
-      installedAt: new Date().toISOString(),
-      packs: plan.packVersions,
-      files,
-    }, plan.lockfilePaths[target]);
+    await writeLockfileStable(
+      projectRoot,
+      {
+        litecodeVersion,
+        installedAt: new Date().toISOString(),
+        packs: plan.packVersions,
+        files,
+      },
+      plan.lockfilePaths[target],
+    );
   }
 
   if (plan.hook?.status === "preexisting") {
@@ -655,11 +683,7 @@ export async function applyPlan(
     );
     const activated = await activateGitHooksPath(projectRoot, plan.hook.kitVersion);
     if (activated) {
-      await warnIfCommittingSetupOnDefaultBranch(
-        projectRoot,
-        opts.defaultBranch ?? "main",
-        opts.allowDefaultBranchCommits ?? false,
-      );
+      await warnIfCommittingSetupOnDefaultBranch(projectRoot, opts.defaultBranch ?? "main", opts.allowDefaultBranchCommits ?? false);
     }
   }
 }
@@ -783,7 +807,8 @@ async function activateGitHooksPath(projectRoot: string, kitVersion: string): Pr
     // refuses every commit in the whole repo) instead of doing anything useful.
     console.warn(
       `\nWarning: ${projectRoot} is a subdirectory of the git repo at ${gitRoot}. ` +
-        "core.hooksPath is repo-wide, so litecode won't change it from here.\n" + manualNotice,
+        "core.hooksPath is repo-wide, so litecode won't change it from here.\n" +
+        manualNotice,
     );
     return false;
   }
@@ -797,9 +822,7 @@ async function activateGitHooksPath(projectRoot: string, kitVersion: string): Pr
   await current.exited;
   if (existing === ".githooks") return false;
   if (existing) {
-    console.warn(
-      `\nWarning: core.hooksPath is already set to '${existing}'. Leaving it as-is.\n` + manualNotice,
-    );
+    console.warn(`\nWarning: core.hooksPath is already set to '${existing}'. Leaving it as-is.\n` + manualNotice);
     return false;
   }
 
@@ -821,7 +844,8 @@ async function activateGitHooksPath(projectRoot: string, kitVersion: string): Pr
     if (realHooks.length > 0) {
       console.warn(
         `\nWarning: ${hooksDirRel} already has hook(s) installed (${realHooks.join(", ")}) — ` +
-          "leaving core.hooksPath unset so they keep running.\n" + manualNotice,
+          "leaving core.hooksPath unset so they keep running.\n" +
+          manualNotice,
       );
       return false;
     }
@@ -836,7 +860,8 @@ async function activateGitHooksPath(projectRoot: string, kitVersion: string): Pr
   if (setHooksPath !== 0) {
     console.warn(
       "\nWarning: could not set core.hooksPath (`git config core.hooksPath .githooks` failed), " +
-        "so the branch guard is NOT active.\n" + manualNotice,
+        "so the branch guard is NOT active.\n" +
+        manualNotice,
     );
     return false;
   }

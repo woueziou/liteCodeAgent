@@ -4,14 +4,6 @@ import { detect, detectTargets, type Detected } from "./detect.ts";
 import { loadPack } from "./packs.ts";
 import { askList, heading, isInteractive, note, color } from "./prompt.ts";
 
-type Angle = {
-  name: string;
-  covers: string;
-  triggeredBy: string;
-  skills: string[];
-  always?: boolean;
-};
-
 type Rule = { match: string; skills: string[] };
 
 /**
@@ -71,7 +63,10 @@ export function applyRuleAnswer(proposed: Rule[], lines: string[], available: Se
   const added: Rule[] = [];
   const parse = (text: string): Rule | string => {
     const [match, list] = text.split("=>").map((part) => part.trim());
-    const skills = (list ?? "").split(",").map((skill) => skill.trim()).filter(Boolean);
+    const skills = (list ?? "")
+      .split(",")
+      .map((skill) => skill.trim())
+      .filter(Boolean);
     if (!match || skills.length === 0) return `"${text}": write it as: when => guide, guide`;
     const unknown = skills.filter((skill) => !available.has(skill));
     if (unknown.length > 0) return `"${text}": no such guide: ${unknown.join(", ")}`;
@@ -106,7 +101,7 @@ async function askRulesOnTerminal({ question, proposed }: RulesQuestion): Promis
   heading("Routing");
   if (proposed.length > 0) {
     note("Deduced from your stack:");
-    proposed.forEach((rule, i) => note(`  ${i + 1}. ${rule.match} → ${rule.skills.join(", ")}`));
+    for (const [i, rule] of proposed.entries()) note(`  ${i + 1}. ${rule.match} → ${rule.skills.join(", ")}`);
   } else {
     note("Nothing was deduced from your stack. Write at least one rule, or type `skip`.");
   }

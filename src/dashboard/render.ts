@@ -19,16 +19,6 @@ import { renderAdrs } from "./render-adrs.ts";
 
 export { escapeHtml, escapeAttr } from "./html.ts";
 
-const STATUS_BG: Record<StatusRole, string> = {
-  backlog: "#e2e8f0",
-  planned: "#dbeafe",
-  inProgress: "#fef3c7",
-  blocked: "#fecaca",
-  review: "#e9d5ff",
-  readyToMerge: "#bbf7d0",
-  done: "#d1fae5",
-};
-
 function statusBadge(role: StatusRole, label: string, count: number): string {
   return `<span class="badge badge-${role}">${escapeHtml(label)}: ${count}</span>`;
 }

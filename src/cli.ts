@@ -49,13 +49,7 @@ import { parseJournalEntries } from "./report/journal.ts";
 import { formatTokens, runnerJournalNote, ticketTokens, withTokensLine } from "./report/tokens.ts";
 import { tokensPerEpic } from "./dashboard/build.ts";
 import { applyUpgrade, hasChanges, hasSkips, planUpgrade } from "./project-upgrade.ts";
-import {
-  RunCancelledError,
-  RunnerExecutionError,
-  runConfiguredAgentDetailed,
-  type RunOutcome,
-  type TraceEvent,
-} from "./runner/index.ts";
+import { RunCancelledError, RunnerExecutionError, runConfiguredAgentDetailed, type RunOutcome, type TraceEvent } from "./runner/index.ts";
 
 const KIT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKS_ROOT = join(KIT_ROOT, "packs");
@@ -212,7 +206,10 @@ function repeatedArg(argv: string[], name: string): string[] {
 
 function parseTargets(value: string | undefined): InstallTarget[] | undefined {
   if (!value) return undefined;
-  const requested = value.split(",").map((part) => part.trim()).filter(Boolean);
+  const requested = value
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
   const invalid = requested.filter((target) => !(TARGETS as readonly string[]).includes(target));
   if (invalid.length) throw new Error(`Unknown target(s): ${invalid.join(", ")}. Choose from ${TARGETS.join(", ")}.`);
   return [...new Set(requested)] as InstallTarget[];
@@ -283,10 +280,7 @@ async function cmdPacks(argv: string[]): Promise<number> {
     const pack = await loadPack(PACKS_ROOT, name);
     const agents = pack.files.filter((f) => f.rel.startsWith("agents/")).length;
     const skills = pack.files.filter((f) => f.rel.startsWith("skills/")).length;
-    console.log(
-      `${c.bold(pack.manifest.name.padEnd(10))} ${c.dim(`v${pack.manifest.version}`)}  ` +
-        `${agents} agents, ${skills} skills`,
-    );
+    console.log(`${c.bold(pack.manifest.name.padEnd(10))} ${c.dim(`v${pack.manifest.version}`)}  ` + `${agents} agents, ${skills} skills`);
     console.log(`  ${c.dim(pack.manifest.description)}`);
   }
   return 0;
@@ -303,23 +297,34 @@ async function cmdInstall(root: string, argv: string[]): Promise<number> {
 
   console.log(`${c.bold("Project")}  ${root}`);
   console.log(`${c.bold("Tools")}    ${selectedTargets(config).join(", ")}`);
-  console.log(`${c.bold("Packs")}    ${Object.entries(plan.packVersions).map(([n, v]) => `${n}@${v}`).join(", ")}`);
+  console.log(
+    `${c.bold("Packs")}    ${Object.entries(plan.packVersions)
+      .map(([n, v]) => `${n}@${v}`)
+      .join(", ")}`,
+  );
   console.log("");
   for (const e of plan.entries) {
     const tag =
-      e.status === "create" ? c.green("create  ")
-      : e.status === "update" ? c.cyan("update  ")
-      : e.status === "drift" ? c.red("DRIFT   ")
-      : c.dim("ok      ");
+      e.status === "create"
+        ? c.green("create  ")
+        : e.status === "update"
+          ? c.cyan("update  ")
+          : e.status === "drift"
+            ? c.red("DRIFT   ")
+            : c.dim("ok      ");
     console.log(`  ${tag} ${e.rel} ${c.dim(`(${e.pack})`)}`);
   }
   if (plan.hook) {
     const tag =
-      plan.hook.status === "create" ? c.green("create  ")
-      : plan.hook.status === "update" ? c.cyan("update  ")
-      : plan.hook.status === "drift" ? c.red("DRIFT   ")
-      : plan.hook.status === "preexisting" ? c.yellow("skip    ")
-      : c.dim("ok      ");
+      plan.hook.status === "create"
+        ? c.green("create  ")
+        : plan.hook.status === "update"
+          ? c.cyan("update  ")
+          : plan.hook.status === "drift"
+            ? c.red("DRIFT   ")
+            : plan.hook.status === "preexisting"
+              ? c.yellow("skip    ")
+              : c.dim("ok      ");
     console.log(`  ${tag} ${plan.hook.rel} ${c.dim(`(${plan.hook.pack}, git hook)`)}`);
   }
   for (const orphan of plan.orphans) {
@@ -334,7 +339,9 @@ async function cmdInstall(root: string, argv: string[]): Promise<number> {
   if (argv.includes("--check")) {
     const stale = staleEntries(plan);
     if (stale.length > 0 || counts.drift > 0) {
-      console.log(c.red(`\n${stale.length} installed file(s) out of date with packs/, ${counts.drift} hand-edited. Run \`install --apply --force\`.`));
+      console.log(
+        c.red(`\n${stale.length} installed file(s) out of date with packs/, ${counts.drift} hand-edited. Run \`install --apply --force\`.`),
+      );
       return 1;
     }
     console.log(c.green("\nInstalled files match packs/."));
@@ -361,7 +368,9 @@ async function cmdDoctor(root: string, argv: string[]): Promise<number> {
   const { config } = await loadConfig(root);
   const findings = await fullDoctor({ root, packsRoot: PACKS_ROOT, config });
   if (findings.length === 0) {
-    console.log(c.green("Nothing to report: config, routing rules, tickets, worktrees, branches, PRs and install files are all consistent."));
+    console.log(
+      c.green("Nothing to report: config, routing rules, tickets, worktrees, branches, PRs and install files are all consistent."),
+    );
     return 0;
   }
   for (const f of findings) {
@@ -378,8 +387,9 @@ async function cmdStatus(root: string): Promise<number> {
     ["opencode", ".opencode/.litecode-lock.json"],
     ["kilo-code", ".kilo/.litecode-lock.json"],
   ];
-  const locks = (await Promise.all(lockPaths.map(async ([target, path]) => [target, await readLockfile(root, path)] as const)))
-    .filter((entry): entry is readonly [InstallTarget, NonNullable<(typeof entry)[1]>] => entry[1] !== null);
+  const locks = (await Promise.all(lockPaths.map(async ([target, path]) => [target, await readLockfile(root, path)] as const))).filter(
+    (entry): entry is readonly [InstallTarget, NonNullable<(typeof entry)[1]>] => entry[1] !== null,
+  );
   if (locks.length === 0) {
     console.log("No LiteCodeAgent install found in this repo.");
     return 1;
@@ -409,8 +419,10 @@ function traceLine(event: TraceEvent): string {
 
 function usageLine(report: RunOutcome): string {
   const cost = report.usage.costUsd === null ? "cost unknown" : `$${report.usage.costUsd.toFixed(6)}`;
-  return `${report.usage.requests} request${report.usage.requests === 1 ? "" : "s"} · ` +
-    `${report.usage.input} input / ${report.usage.output} output tokens · ${cost}`;
+  return (
+    `${report.usage.requests} request${report.usage.requests === 1 ? "" : "s"} · ` +
+    `${report.usage.input} input / ${report.usage.output} output tokens · ${cost}`
+  );
 }
 
 async function cmdRun(root: string, argv: string[]): Promise<number> {
@@ -470,8 +482,7 @@ async function cmdRun(root: string, argv: string[]): Promise<number> {
   if (argv.includes("--json")) console.log(JSON.stringify(report, null, 2));
   else if (report.status === "completed") {
     console.log(agent === "implementer" ? withTokensLine(report.output, report.usage) : report.output);
-  }
-  else console.error(c.red(`\n${report.error.message}`));
+  } else console.error(c.red(`\n${report.error.message}`));
   if (!argv.includes("--json") && (argv.includes("--usage") || argv.includes("--trace"))) {
     console.error(c.dim(usageLine(report)));
   }
@@ -479,10 +490,7 @@ async function cmdRun(root: string, argv: string[]): Promise<number> {
 }
 
 /** Turns `config targets` / `config packs` with no action into a pick-from-a-list prompt. */
-async function chooseInteractively(
-  root: string,
-  kind: "targets" | "packs",
-): Promise<string | null> {
+async function chooseInteractively(root: string, kind: "targets" | "packs"): Promise<string | null> {
   if (!isInteractive()) {
     console.error(
       `Usage: litecode config ${kind} <set|add|remove> <list>\n` +
@@ -560,16 +568,16 @@ async function cmdConfig(root: string, argv: string[]): Promise<number> {
         throw new Error(`Usage: litecode config ${sub} <set|add|remove> <list>`);
       }
       const verb = action as "set" | "add" | "remove";
-      return sub === "targets"
-        ? { kind: "targets" as const, action: verb, value }
-        : { kind: "packs" as const, action: verb, value };
+      return sub === "targets" ? { kind: "targets" as const, action: verb, value } : { kind: "packs" as const, action: verb, value };
     }
     throw new Error(`Unknown config command: ${sub}`);
   })();
 
   const { config, path, changed } = await applyConfigMutation(root, PACKS_ROOT, mutation);
   if (mutation.kind === "set" && /^project\.agentSkills(\.|$)/.test(mutation.path)) {
-    console.log(c.yellow(`warning: ${mutation.path} is ignored (ADR 0024): no agent preloads skills, name them in a routing rule instead.`));
+    console.log(
+      c.yellow(`warning: ${mutation.path} is ignored (ADR 0024): no agent preloads skills, name them in a routing rule instead.`),
+    );
   }
   if (changed) {
     console.log(`${c.green("Updated")} ${path}`);
@@ -713,7 +721,7 @@ async function cmdTicket(root: string, argv: string[]): Promise<number> {
       console.log(c.red("--epic requires a name"));
       return 1;
     }
-    let ticket;
+    let ticket: Awaited<ReturnType<typeof createTicket>>;
     try {
       ticket = await createTicket(root, dir, { title, label, body, priority, size, epic });
     } catch (e) {
@@ -782,9 +790,7 @@ async function cmdTicket(root: string, argv: string[]): Promise<number> {
     if (dropped.size > 0 && !argv.includes("--force")) {
       console.log(
         c.red(`\n${dropped.size} ticket(s) carry frontmatter keys v2 doesn't know; migrating might misread them.`) +
-          c.dim(
-            "\nCheck they're plain scalars (not a list/map/comment) by hand, then re-run with --force to migrate them too.",
-          ),
+          c.dim("\nCheck they're plain scalars (not a list/map/comment) by hand, then re-run with --force to migrate them too."),
       );
       return 1;
     }
@@ -858,9 +864,7 @@ async function cmdTicket(root: string, argv: string[]): Promise<number> {
     for (const e of failed) {
       console.log(`  ${c.red("failed")}   ${e.importedFrom} ${c.dim(`(${e.reason})`)}`);
     }
-    console.log(
-      `\n${c.bold("Bilan")}: ${imported.length} importé(s), ${skipped.length} ignoré(s), ${failed.length} en échec.`,
-    );
+    console.log(`\n${c.bold("Bilan")}: ${imported.length} importé(s), ${skipped.length} ignoré(s), ${failed.length} en échec.`);
     if (!apply && imported.length > 0) {
       console.log(c.dim("Simulation. Relancer avec --apply pour écrire les tickets."));
     }
@@ -1106,7 +1110,9 @@ async function cmdTokenReport(root: string, argv: string[]): Promise<number> {
   }
   const session = wanted ?? (await latestSession(dir));
   if (!session) {
-    console.log(c.yellow(`No Claude Code transcripts found in ${dir} (run from, or pass --project, the checkout Claude Code was started in)`));
+    console.log(
+      c.yellow(`No Claude Code transcripts found in ${dir} (run from, or pass --project, the checkout Claude Code was started in)`),
+    );
     return 1;
   }
   try {
@@ -1140,7 +1146,9 @@ async function cmdResume(root: string, argv: string[]): Promise<number> {
 
   if (argv.includes("--json")) {
     console.log(JSON.stringify({ ticket: ticket.id, ...result }, null, 2));
-    return result.kind === "no-journal" || result.kind === "closer-in-flight" || result.findings.some((f) => f.severity === "error") ? 1 : 0;
+    return result.kind === "no-journal" || result.kind === "closer-in-flight" || result.findings.some((f) => f.severity === "error")
+      ? 1
+      : 0;
   }
 
   if (result.kind === "no-journal") {
@@ -1269,7 +1277,9 @@ const NO_NOTICE = new Set(["--version", "-v", "--help", "-h", "setup", "init", "
 if (!NO_NOTICE.has(argv[0])) {
   const behind = await projectBehind(root, VERSION).catch(() => null);
   if (behind) {
-    console.error(c.yellow(`This project was installed with litecode ${behind}, behind the installed ${VERSION}. Run \`litecode upgrade\`.`));
+    console.error(
+      c.yellow(`This project was installed with litecode ${behind}, behind the installed ${VERSION}. Run \`litecode upgrade\`.`),
+    );
   }
 }
 
@@ -1284,7 +1294,8 @@ try {
       case "-h":
         usage();
         return 0;
-      case "setup": return cmdSetup(root, argv);
+      case "setup":
+        return cmdSetup(root, argv);
       case "init": {
         const packsArg = arg(argv, "--packs");
         const yes = argv.includes("--yes") || argv.includes("-y");
@@ -1297,22 +1308,39 @@ try {
         console.log(`\n${summarize(path, !yes && isInteractive())}`);
         return 0;
       }
-      case "upgrade": return cmdUpgrade(root, argv);
-      case "targets": return cmdTargets(root);
-      case "packs": return cmdPacks(argv);
-      case "install": return cmdInstall(root, argv);
-      case "status": return cmdStatus(root);
-      case "config": return cmdConfig(root, argv);
-      case "run": return cmdRun(root, argv);
-      case "ticket": return cmdTicket(root, stripFlag(argv, "--project"));
-      case "guard-branch": return cmdGuardBranch(root, argv);
-      case "isolation": return cmdIsolation(root, argv);
-      case "dashboard": return cmdDashboard(root, argv);
-      case "verify-report": return cmdVerifyReport(root, argv);
-      case "doctor": return cmdDoctor(root, argv);
-      case "resume": return cmdResume(root, argv);
-      case "token-report": return cmdTokenReport(root, argv);
-      default: usage(); return argv[0] ? 1 : 0;
+      case "upgrade":
+        return cmdUpgrade(root, argv);
+      case "targets":
+        return cmdTargets(root);
+      case "packs":
+        return cmdPacks(argv);
+      case "install":
+        return cmdInstall(root, argv);
+      case "status":
+        return cmdStatus(root);
+      case "config":
+        return cmdConfig(root, argv);
+      case "run":
+        return cmdRun(root, argv);
+      case "ticket":
+        return cmdTicket(root, stripFlag(argv, "--project"));
+      case "guard-branch":
+        return cmdGuardBranch(root, argv);
+      case "isolation":
+        return cmdIsolation(root, argv);
+      case "dashboard":
+        return cmdDashboard(root, argv);
+      case "verify-report":
+        return cmdVerifyReport(root, argv);
+      case "doctor":
+        return cmdDoctor(root, argv);
+      case "resume":
+        return cmdResume(root, argv);
+      case "token-report":
+        return cmdTokenReport(root, argv);
+      default:
+        usage();
+        return argv[0] ? 1 : 0;
     }
   })();
   process.exit(code);

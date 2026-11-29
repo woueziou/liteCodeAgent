@@ -3,7 +3,6 @@ import type { AgentCatalog } from "./catalog.ts";
 import { ProviderError } from "./providers.ts";
 import { agentToolDefinition, LocalTools } from "./tools.ts";
 import type {
-  AssistantMessage,
   Provider,
   RunReport,
   RunFailureReport,
@@ -63,7 +62,10 @@ export class RunCancelledError extends Error {
 export class RunnerExecutionError extends Error {
   override name = "RunnerExecutionError";
 
-  constructor(readonly report: RunFailureReport, cause: Error) {
+  constructor(
+    readonly report: RunFailureReport,
+    cause: Error,
+  ) {
     super(cause.message, { cause });
   }
 }
@@ -126,17 +128,16 @@ export class AgentRuntime {
       };
     } catch (error) {
       const thrown = error instanceof Error ? error : new Error(String(error));
-      const cause = controller.signal.aborted && controller.signal.reason instanceof Error
-        ? controller.signal.reason
-        : thrown;
+      const cause = controller.signal.aborted && controller.signal.reason instanceof Error ? controller.signal.reason : thrown;
       if (cause instanceof ProviderError && cause.requestId) session.requestIds.push(cause.requestId);
       const report: RunFailureReport = {
         ...this.reportBase(agent, startedAt, started, session),
-        status: cause instanceof RunTimeoutError
-          ? "timed_out"
-          : cause instanceof RunCancelledError || controller.signal.aborted
-            ? "cancelled"
-            : "failed",
+        status:
+          cause instanceof RunTimeoutError
+            ? "timed_out"
+            : cause instanceof RunCancelledError || controller.signal.aborted
+              ? "cancelled"
+              : "failed",
         output: null,
         error: {
           name: cause.name,
@@ -231,14 +232,10 @@ export class AgentRuntime {
     const limit = this.options.config.runner.maxCostUsd;
     if (limit !== undefined) {
       if (session.costUsd === null) {
-        throw new CostBudgetExceededError(
-          `Provider '${this.options.provider.name}' omitted usage; cannot enforce maxCostUsd`,
-        );
+        throw new CostBudgetExceededError(`Provider '${this.options.provider.name}' omitted usage; cannot enforce maxCostUsd`);
       }
       if (session.costUsd > limit) {
-        throw new CostBudgetExceededError(
-          `Run cost $${session.costUsd.toFixed(6)} exceeded maxCostUsd $${limit.toFixed(6)}`,
-        );
+        throw new CostBudgetExceededError(`Run cost $${session.costUsd.toFixed(6)} exceeded maxCostUsd $${limit.toFixed(6)}`);
       }
     }
   }
@@ -250,13 +247,7 @@ export class AgentRuntime {
     }
   }
 
-  private async runAgent(
-    agentName: string,
-    prompt: string,
-    depth: number,
-    session: Session,
-    signal: AbortSignal,
-  ): Promise<string> {
+  private async runAgent(agentName: string, prompt: string, depth: number, session: Session, signal: AbortSignal): Promise<string> {
     const { config, catalog, provider, projectRoot } = this.options;
     if (depth > config.runner.maxDepth) {
       throw new Error(`Agent depth limit exceeded (${config.runner.maxDepth})`);
@@ -344,7 +335,8 @@ export class AgentRuntime {
           error instanceof RunTimeoutError ||
           error instanceof RunCancelledError ||
           signal.aborted
-        ) throw error;
+        )
+          throw error;
         if (error instanceof ProviderError && error.requestId) session.requestIds.push(error.requestId);
         result = { content: (error as Error).message, isError: true };
       }

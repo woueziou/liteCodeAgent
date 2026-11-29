@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { listPacks, loadPack } from "../src/packs.ts";
+import { loadPack } from "../src/packs.ts";
 
 const PACKS = join(import.meta.dir, "..", "packs");
 
