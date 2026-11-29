@@ -14,9 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Bump Bun: change `.bun-version` (single source of truth), then set
+      # `@types/bun` in package.json to the same number, run `bun install` and
+      # commit bun.lock; raise `engines.bun` only if the floor must follow.
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun test
