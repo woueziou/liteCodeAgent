@@ -141,8 +141,8 @@ test("targets and packs mutations report changed only when something changed, an
     applyConfigMutation(root, PACKS, { kind: "packs", action, value });
   expect((await pack("add", "web")).changed).toBe(true);
   expect((await pack("add", "web")).changed).toBe(false);
-  expect((await pack("set", "core,web")).changed).toBe(true);
-  expect(JSON.parse(await Bun.file(path).text()).packs).toEqual(["core", "web"]);
+  expect((await pack("set", "web,core")).changed).toBe(true);
+  expect(JSON.parse(await Bun.file(path).text()).packs).toEqual(["web", "core"]);
 });
 
 test("packs remove drops the named pack and keeps core; removing core is still refused", async () => {
